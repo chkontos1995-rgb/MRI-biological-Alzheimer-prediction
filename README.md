@@ -29,7 +29,7 @@ Exclusions: participants without available AT(N) profile (n = 33).
 
 ## Problem Challenge
 
-The task is **binary classification** from high-dimensional tabular data. The output is binary, but the input is multidimensional. Each regional volume is a single number, yet every participant is described by 145 different volumes, one per brain region. Each participant is therefore a vector in $\mathbb{R}^{145}$, extended by the covariates, and the model learns the atrophy pattern from how these volumes combine. Using regional volumes instead of whole images is a deliberate choice. With 291 participants, an image-based model such as a CNN would carry a very high risk of overfitting, while regional volumes keep the results anatomically interpretable.
+The task is **binary classification** from high-dimensional tabular data. The output is binary, but the input is multidimensional. Each regional volume is a single number, yet every participant is described by 145 different volumes, one per brain region. Each participant is therefore a vector in $`\mathbb{R}^{145}`$, extended by the covariates, and the model learns the atrophy pattern from how these volumes combine. Using regional volumes instead of whole images is a deliberate choice. With 291 participants, an image-based model such as a CNN would carry a very high risk of overfitting, while regional volumes keep the results anatomically interpretable.
 
 - **Small sample, many features.** 145 regional volumes for 291 participants carry a high risk of overfitting. Regularisation and nested cross-validation are essential.
 - **Subtle signal.** Amyloid positivity may precede neurodegeneration, so atrophy in A+ participants, most of whom are cognitively normal or MCI, could be modest.
@@ -40,15 +40,21 @@ The task is **binary classification** from high-dimensional tabular data. The ou
 
 **Formulation.** Given a dataset
 
-$$\mathcal{D}=\{(\mathbf{x}_i, y_i)\}_{i=1}^{n}, \quad \mathbf{x}_i \in \mathbb{R}^{d}, \quad y_i \in \{0,1\}$$
+```math
+\mathcal{D}=\{(\mathbf{x}_i, y_i)\}_{i=1}^{n}, \quad \mathbf{x}_i \in \mathbb{R}^{d}, \quad y_i \in \{0,1\}
+```
 
 the model outputs a probability of amyloid positivity. The baseline model is regularised logistic regression:
 
-$$\hat{p}_i = \sigma(\mathbf{w}^\top \mathbf{x}_i + b), \qquad \sigma(z)=\frac{1}{1+e^{-z}}$$
+```math
+\hat{p}_i = \sigma(\mathbf{w}^\top \mathbf{x}_i + b), \qquad \sigma(z)=\frac{1}{1+e^{-z}}
+```
 
-$$\mathcal{L}(\mathbf{w},b) = -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log \hat{p}_i + (1-y_i)\log(1-\hat{p}_i)\right] + \lambda\,\Omega(\mathbf{w})$$
+```math
+\mathcal{L}(\mathbf{w},b) = -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log \hat{p}_i + (1-y_i)\log(1-\hat{p}_i)\right] + \lambda\,\Omega(\mathbf{w})
+```
 
-with $\Omega(\mathbf{w}) = \|\mathbf{w}\|_2^2$ (ridge) or $\Omega(\mathbf{w}) = \|\mathbf{w}\|_1$ (lasso).
+with $`\Omega(\mathbf{w}) = \|\mathbf{w}\|_2^2`$ (ridge) or $`\Omega(\mathbf{w}) = \|\mathbf{w}\|_1`$ (lasso).
 
 **Preprocessing.** Each regional volume is divided by ICV and z-scored, with means and standard deviations estimated on the training folds only, to avoid data leakage.
 
@@ -58,7 +64,9 @@ with $\Omega(\mathbf{w}) = \|\mathbf{w}\|_2^2$ (ridge) or $\Omega(\mathbf{w}) = 
 
 **Main hypothesis.** MRI features add predictive value beyond demographic and genetic risk factors:
 
-$$H_0: \mathrm{AUC}_{\text{age+sex+APOE+MRI}} = \mathrm{AUC}_{\text{age+sex+APOE}}$$
+```math
+H_0: \mathrm{AUC}_{\text{age+sex+APOE+MRI}} = \mathrm{AUC}_{\text{age+sex+APOE}}
+```
 
 tested with DeLong's test and bootstrap confidence intervals on out-of-fold predictions. Because APOE genotype is available for 213 participants, the comparison is performed in this subset. A parallel analysis in the full sample (n = 291) uses age and sex as the reference model.
 
@@ -94,9 +102,11 @@ The predicted probability of amyloid positivity defines an MRI-based index. If t
 - **Cross-sectional:** association of the index with baseline cognitive performance.
 - **Longitudinal:** association of the index with the rate of cognitive decline, using ALBION's annual follow-up. A linear mixed-effects model is fitted:
 
-$$\mathrm{Cog}_{ij} = \beta_0 + \beta_1 t_{ij} + \beta_2\,\mathrm{Index}_i + \beta_3\,(\mathrm{Index}_i \times t_{ij}) + \boldsymbol{\gamma}^\top \mathbf{c}_i + b_{0i} + b_{1i} t_{ij} + \varepsilon_{ij}$$
+```math
+\mathrm{Cog}_{ij} = \beta_0 + \beta_1 t_{ij} + \beta_2\,\mathrm{Index}_i + \beta_3\,(\mathrm{Index}_i \times t_{ij}) + \boldsymbol{\gamma}^\top \mathbf{c}_i + b_{0i} + b_{1i} t_{ij} + \varepsilon_{ij}
+```
 
-where $\mathrm{Cog}_{ij}$ is the cognitive score of participant $i$ at visit $j$, $t_{ij}$ the time from baseline, $\mathbf{c}_i$ the covariates, and $b_{0i}, b_{1i}$ participant-specific random intercepts and slopes. A negative $\beta_3$ indicates faster decline with higher index values.
+where $`\mathrm{Cog}_{ij}`$ is the cognitive score of participant $`i`$ at visit $`j`$, $`t_{ij}`$ the time from baseline, $`\mathbf{c}_i`$ the covariates, and $`b_{0i}, b_{1i}`$ participant-specific random intercepts and slopes. A negative $`\beta_3`$ indicates faster decline with higher index values.
 
 ## Validation
 
